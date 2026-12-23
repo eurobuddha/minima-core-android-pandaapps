@@ -10,8 +10,8 @@ android {
         applicationId "ltd.pickledigital.pandaapps"   // 0.5.0: new family key (old key lost, owner 2026-12-23)
         minSdk 28
         targetSdk 35
-        versionCode 500
-        versionName "0.5.0"
+        versionCode 501
+        versionName "0.5.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
