@@ -52,6 +52,16 @@
         <package android:name="com.eurobuddha.utxo" />
         <package android:name="com.eurobuddha.vestr" />
         <package android:name="com.eurobuddha.wallet" />
+        <package android:name="ltd.pickledigital.atomix" />
+        <package android:name="ltd.pickledigital.brainwallet" />
+        <package android:name="ltd.pickledigital.expert" />
+        <package android:name="ltd.pickledigital.minimadocs" />
+        <package android:name="ltd.pickledigital.pandaapps" />
+        <package android:name="ltd.pickledigital.pandaget" />
+        <package android:name="ltd.pickledigital.pandaminima" />
+        <package android:name="ltd.pickledigital.pandapools" />
+        <package android:name="ltd.pickledigital.parlons" />
+        <package android:name="ltd.pickledigital.parlons.cloud" />
     </queries>
 
     <!-- allowBackup=false: the whole apks/ fleet was scaffolded with allowBackup="true" and empty backup

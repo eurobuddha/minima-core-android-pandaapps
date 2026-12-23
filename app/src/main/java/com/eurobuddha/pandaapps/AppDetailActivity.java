@@ -216,7 +216,7 @@ public class AppDetailActivity extends AppCompatActivity implements Downloads.Li
         // "Official" (foreign-signed) apps can't be updated in place over a differently-signed copy,
         // so an update routes through Downloads for a manual install. A FIRST install is fine
         // through the in-app installer — signatures only block the in-place update.
-        boolean official = !"PandaApps".equals(app.source);
+        boolean official = !PackageUtil.ourSource(app);   // 0.5.0: "Pickle Digital" rows are ours too
         // A copy signed with our old key can never be replaced in place, so offer the only thing
         // that actually works instead of an Update that is guaranteed to fail after downloading.
         // PandaGet can't open the installer, so every install-shaped action becomes "Download" —

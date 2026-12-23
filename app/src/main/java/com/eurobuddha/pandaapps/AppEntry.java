@@ -13,7 +13,7 @@ public class AppEntry {
     public long versionCode;     // drives Update detection
     public String description;
     public String category;
-    public String source;        // "PandaApps" / "Official"
+    public String source;        // "PandaApps" (old key) / "Pickle Digital" (new key) / a third-party publisher
     public String icon;          // icon URL
     public String file;          // APK download URL
     public String sha256;        // lowercase hex SHA-256 of the APK (optional; verified if present)

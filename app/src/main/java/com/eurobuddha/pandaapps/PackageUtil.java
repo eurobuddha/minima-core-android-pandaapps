@@ -40,6 +40,21 @@ public final class PackageUtil {
     private static final String FAMILY_CERT_SHA256 =
             "eca1383c9d27683a281fbe6355356267877dc2dd14d963d7cc289ca0700e517f";
 
+    /** 0.5.0: the NEW family key (the old one is lost). Everything under ltd.pickledigital.* carries it. */
+    private static final String NEW_FAMILY_CERT_SHA256 =
+            "b6ca2637dce3ddddc3a315bec7c21d5cf101a70b18fffc098504d27afa4dc69e";
+    static final String NEW_PREFIX = "ltd.pickledigital.";
+
+    /** Our publisher names in the catalog: "PandaApps" (old key rows) and "Pickle Digital" (new key rows). */
+    static boolean ourSource(AppEntry app) {
+        return app != null && ("PandaApps".equals(app.source) || "Pickle Digital".equals(app.source));
+    }
+
+    /** The one certificate a package of ours must carry: new key for ltd.pickledigital.*, else the old family key. */
+    static String expectedCert(String pkg) {
+        return pkg != null && pkg.startsWith(NEW_PREFIX) ? NEW_FAMILY_CERT_SHA256 : FAMILY_CERT_SHA256;
+    }
+
     /** SHA-256 of the installed package's current signing certificate, or null if unknown. */
     public static String installedCertSha256(Context ctx, String pkg) {
         if (pkg == null || pkg.isEmpty()) return null;
@@ -76,10 +91,10 @@ public final class PackageUtil {
      */
     public static boolean needsReinstall(Context ctx, AppEntry app) {
         if (app == null || !app.isApk()) return false;
-        if (!"PandaApps".equals(app.source)) return false;          // not ours to judge
+        if (!ourSource(app)) return false;                          // not ours to judge
         if (installedVersionCode(ctx, app.packageId) < 0) return false;  // not installed: fresh install is fine
         String cert = installedCertSha256(ctx, app.packageId);
-        return cert != null && !FAMILY_CERT_SHA256.equalsIgnoreCase(cert);
+        return cert != null && !expectedCert(app.packageId).equalsIgnoreCase(cert);
     }
 
     /**
@@ -103,9 +118,9 @@ public final class PackageUtil {
             } catch (Exception ignored) {}
         }
         String archivePkg = pi == null ? null : pi.packageName;
-        boolean ours = (packageId != null && packageId.startsWith("com.eurobuddha."))
-                || (archivePkg != null && archivePkg.startsWith("com.eurobuddha."))
-                || (app != null && "PandaApps".equals(app.source));
+        boolean ours = (packageId != null && (packageId.startsWith("com.eurobuddha.") || packageId.startsWith(NEW_PREFIX)))
+                || (archivePkg != null && (archivePkg.startsWith("com.eurobuddha.") || archivePkg.startsWith(NEW_PREFIX)))
+                || ourSource(app);
         if (archivePkg == null) return ours ? "the downloaded file is not a readable app" : null;
         if (packageId != null && !packageId.isEmpty() && !packageId.equals(archivePkg))
             return "the download is " + archivePkg + ", not " + packageId;
@@ -115,8 +130,11 @@ public final class PackageUtil {
             byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(sigs[0].toByteArray());
             StringBuilder sb = new StringBuilder(h.length * 2);
             for (byte x : h) sb.append(Character.forDigit((x >> 4) & 0xF, 16)).append(Character.forDigit(x & 0xF, 16));
-            if (sigs.length == 1 && FAMILY_CERT_SHA256.equalsIgnoreCase(sb.toString())) return null;
-            return "the download is not signed with the Minima Family key (" + sb + ")";
+            // The key is chosen by the ARCHIVE's real package (checked equal to the row's above), never by the row.
+            String want = expectedCert(archivePkg);
+            if (sigs.length == 1 && want.equalsIgnoreCase(sb.toString())) return null;
+            return "the download is not signed with the " + (want.equals(NEW_FAMILY_CERT_SHA256) ? "Pickle Digital" : "Minima Family")
+                    + " key (" + sb + ")";
         } catch (Exception e) { return "the download's signature could not be checked"; }
     }
 

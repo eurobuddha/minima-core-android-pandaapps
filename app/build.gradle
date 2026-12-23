@@ -7,11 +7,11 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.eurobuddha.pandaapps"
+        applicationId "ltd.pickledigital.pandaapps"   // 0.5.0: new family key (old key lost, owner 2026-12-23)
         minSdk 28
         targetSdk 35
-        versionCode 407
-        versionName "0.4.7"
+        versionCode 500
+        versionName "0.5.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -32,22 +32,21 @@ android {
         }
         pandaget {
             dimension "dist"
-            applicationId "com.eurobuddha.pandaget"
+            applicationId "ltd.pickledigital.pandaget"
             minSdk 29           // MediaStore.Downloads — saving needs no storage permission on 29+
             buildConfigField "boolean", "DOWNLOAD_ONLY", "true"
         }
     }
     signingConfigs {
-        // Minima family release key. Credentials come from ~/.gradle/gradle.properties
-        // (outside every repo), so nothing secret is ever committed. On a machine without
-        // those props this config stays empty and release falls back to debug signing.
+        // 0.5.0: the NEW family key (ltd.pickledigital). The old Minima Family key is lost, so this store is a new
+        // package signed with the key PandaMinima uses. Credentials only in ~/.gradle/gradle.properties, never here.
         release {
-            def ksFile = project.findProperty('MINIMA_FAMILY_RELEASE_STORE_FILE')
+            def ksFile = project.findProperty('PANDAMINIMA_RELEASE_STORE_FILE')
             if (ksFile != null) {
                 storeFile file(ksFile)
-                storePassword project.findProperty('MINIMA_FAMILY_RELEASE_STORE_PASSWORD')
-                keyAlias project.findProperty('MINIMA_FAMILY_RELEASE_KEY_ALIAS')
-                keyPassword project.findProperty('MINIMA_FAMILY_RELEASE_KEY_PASSWORD')
+                storePassword project.findProperty('PANDAMINIMA_RELEASE_STORE_PASSWORD')
+                keyAlias project.findProperty('PANDAMINIMA_RELEASE_KEY_ALIAS')
+                keyPassword project.findProperty('PANDAMINIMA_RELEASE_KEY_PASSWORD')
             }
         }
     }
@@ -72,4 +71,12 @@ dependencies {
     implementation libs.material
     implementation libs.activity
     implementation libs.constraintlayout
+}
+
+// A release is never signed with anything but the new family key: fail instead of falling back.
+gradle.taskGraph.whenReady { g ->
+    if (g.allTasks.any { it.name.toLowerCase().contains('release') && (it.name.startsWith('assemble') || it.name.startsWith('package')) }
+            && project.findProperty('PANDAMINIMA_RELEASE_STORE_FILE') == null) {
+        throw new GradleException('Release needs the new family key: PANDAMINIMA_RELEASE_* in ~/.gradle/gradle.properties')
+    }
 }
